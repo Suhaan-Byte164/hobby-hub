@@ -1,12 +1,251 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>My First Website</title>
-</head>
-<body style="background:black; color:white; text-align:center;">
+  <title>Hobby Hub Pro</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #0f0f0f;
+      color: white;
+      text-align: center;
+      margin: 0;
+    }
 
-  <h1>🎮 My Hobby Hub</h1>
-  <p>My website is now live 🚀</p>
+    h1 { color: gold; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      padding: 20px;
+    }
+
+    .card {
+      background: #1c1c1c;
+      border: 1px solid gold;
+      padding: 15px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .card:hover { background: #222; }
+
+    #content {
+      margin-top: 20px;
+      padding: 20px;
+      background: #111;
+      min-height: 450px;
+      border-top: 1px solid gold;
+    }
+
+    canvas {
+      background: black;
+      border: 1px solid white;
+    }
+
+    button {
+      padding: 8px;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+
+    pre {
+      text-align:left;
+      background:black;
+      padding:10px;
+      border:1px solid #333;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>🎮 Hobby Hub PRO</h1>
+
+<div class="grid">
+  <div class="card" onclick="openTab('game')">🎮 Mini Game</div>
+  <div class="card" onclick="openTab('coding')">💻 Coding Basics</div>
+  <div class="card" onclick="openTab('nba')">🏀 NBA Tracker</div>
+  <div class="card" onclick="openTab('ideas')">💡 Ideas</div>
+</div>
+
+<div id="content">Click a box to start 🚀</div>
+
+<script>
+
+let loop;
+let player, enemies, score, gameRunning;
+
+// ================= MENU =================
+function openTab(tab){
+
+  // 🎮 GAME (better + harder)
+  if(tab === "game"){
+
+    document.getElementById("content").innerHTML = `
+      <h2>🎮 Survival Dodge+</h2>
+
+      <canvas id="game" width="300" height="300"></canvas>
+
+      <p>Score: <span id="score">0</span></p>
+      <h3 id="status"></h3>
+
+      <button onclick="startGame()">Start / Restart</button>
+    `;
+
+    setTimeout(startGame, 100);
+  }
+
+  // 💻 CODING (real learning)
+  if(tab === "coding"){
+    document.getElementById("content").innerHTML = `
+      <h2>💻 Coding Basics</h2>
+
+      <h3>🟨 JavaScript (Websites)</h3>
+      <pre>
+function clickMe(){
+  alert("Hello!");
+}
+      </pre>
+
+      <button onclick="alert('You ran JavaScript!')">Run JS</button>
+
+      <h3>🐍 Python (Apps / AI)</h3>
+      <pre>
+print("Hello World")
+
+x = 5
+y = 10
+print(x + y)
+      </pre>
+    `;
+  }
+
+  // 🏀 NBA TRACKER (your idea but better)
+  if(tab === "nba"){
+    document.getElementById("content").innerHTML = `
+      <h2>🏀 NBA Stat Tracker</h2>
+
+      <p>Lakers vs Warriors Simulator</p>
+
+      <button onclick="updateScore('lakers')">+ Lakers Point</button>
+      <button onclick="updateScore('warriors')">+ Warriors Point</button>
+
+      <h3>Lakers: <span id="lakers">0</span></h3>
+      <h3>Warriors: <span id="warriors">0</span></h3>
+
+      <h2 id="winner"></h2>
+    `;
+
+    window.l = 0;
+    window.w = 0;
+  }
+
+  // 💡 IDEAS (actually useful now)
+  if(tab === "ideas"){
+    document.getElementById("content").innerHTML = `
+      <h2>💡 Project Ideas Generator</h2>
+
+      <button onclick="idea()">Get Idea</button>
+
+      <h3 id="ideaBox"></h3>
+    `;
+  }
+}
+
+// ================= GAME =================
+function startGame(){
+
+  let c = document.getElementById("game");
+  let ctx = c.getContext("2d");
+
+  player = {x:150,y:150};
+  enemies = [];
+  score = 0;
+  gameRunning = true;
+
+  for(let i=0;i<8;i++){
+    enemies.push({
+      x: Math.random()*300,
+      y: Math.random()*-200,
+      speed: 1 + Math.random()*2
+    });
+  }
+
+  document.onkeydown = move;
+
+  clearInterval(loop);
+  loop = setInterval(update, 25);
+
+  function move(e){
+    if(!gameRunning) return;
+
+    if(e.key==="ArrowUp") player.y -= 8;
+    if(e.key==="ArrowDown") player.y += 8;
+    if(e.key==="ArrowLeft") player.x -= 8;
+    if(e.key==="ArrowRight") player.x += 8;
+  }
+
+  function update(){
+
+    if(!gameRunning) return;
+
+    ctx.clearRect(0,0,300,300);
+
+    // player
+    ctx.fillStyle="yellow";
+    ctx.fillRect(player.x,player.y,10,10);
+
+    // enemies (faster + harder)
+    enemies.forEach(e=>{
+      e.y += e.speed;
+
+      ctx.fillStyle="red";
+      ctx.fillRect(e.x,e.y,10,10);
+
+      if(Math.abs(e.x-player.x)<8 && Math.abs(e.y-player.y)<8){
+        gameRunning = false;
+        document.getElementById("status").innerText = "💀 GAME OVER";
+      }
+
+      if(e.y > 300){
+        e.x = Math.random()*300;
+        e.y = Math.random()*-100;
+        score++;
+        document.getElementById("score").innerText = score;
+      }
+    });
+  }
+}
+
+// ================= NBA =================
+function updateScore(team){
+  if(team==="lakers") l++;
+  if(team==="warriors") w++;
+
+  document.getElementById("lakers").innerText = l;
+  document.getElementById("warriors").innerText = w;
+
+  document.getElementById("winner").innerText =
+    l > w ? "Lakers Lead 🟡" :
+    w > l ? "Warriors Lead 🔵" : "Tied ⚖️";
+}
+
+// ================= IDEAS =================
+function idea(){
+  let ideas = [
+    "Laser Tag Survival Game",
+    "AI Dodge Maze Game",
+    "Click Battle Arena",
+    "NBA Full Season Tracker",
+    "Boss Fight Game"
+  ];
+
+  document.getElementById("ideaBox").innerText =
+    ideas[Math.floor(Math.random()*ideas.length)];
+}
+
+</script>
 
 </body>
 </html>
