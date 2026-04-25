@@ -1,266 +1,130 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Hobby Hub PRO+</title>
-  <style>
-    body {
-      font-family: Arial;
-      background: #0f0f0f;
-      color: white;
-      text-align: center;
-      margin: 0;
-    }
-
-    h1 { color: gold; }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px;
-      padding: 15px;
-    }
-
-    .card {
-      background: #1c1c1c;
-      border: 1px solid gold;
-      padding: 12px;
-      border-radius: 10px;
-      cursor: pointer;
-    }
-
-    .card:hover { background: #222; }
-
-    #content {
-      padding: 20px;
-      background: #111;
-      min-height: 450px;
-    }
-
-    canvas {
-      background: black;
-      border: 1px solid white;
-    }
-
-    button {
-      margin: 5px;
-      padding: 8px;
-      cursor: pointer;
-    }
-
-    pre {
-      text-align:left;
-      background:black;
-      padding:10px;
-      border:1px solid #333;
-    }
-  </style>
+  <title>Hobby Hub PRO</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-<h1>🔥 Hobby Hub PRO+</h1>
+<h1>🚀 Hobby Hub PRO</h1>
 
+<!-- 🧭 NAV -->
 <div class="grid">
-  <div class="card" onclick="openTab('game1')">🎮 Dodge Game</div>
-  <div class="card" onclick="openTab('game2')">⚔️ Arena AI</div>
-  <div class="card" onclick="openTab('coding')">💻 Coding</div>
-  <div class="card" onclick="openTab('nba')">🏀 NBA</div>
-  <div class="card" onclick="openTab('ideas')">💡 Ideas</div>
+  <button onclick="showSection('game')">🎮 Game</button>
+  <button onclick="showSection('coding')">💻 Coding</button>
+  <button onclick="showSection('creative')">🎨 Creative</button>
+  <button onclick="showSection('brain')">🧠 Brain</button>
+  <button onclick="showSection('daily')">🎯 Daily</button>
 </div>
 
-<div id="content">Select something 🚀</div>
+<!-- SECTIONS -->
+<div id="content"></div>
+
+<!-- HINT + CODE -->
+<button id="hintBtn" onclick="showHint()">?</button>
+<button id="codeBtn" onclick="useCode()">🔐 Code</button>
+<div id="hintBox"></div>
+
+<script src="script.js"></script>
 
 <script>
 
-// ===== MENU =====
-function openTab(tab){
+// 🔄 SWITCH SECTIONS
+function showSection(section){
 
-  // 🎮 GAME 1 (dodge)
-  if(tab==="game1"){
-    document.getElementById("content").innerHTML = `
-    <h2>🎮 Dodge Survival</h2>
-    <canvas id="g" width="300" height="300"></canvas>
-    <p>Score: <span id="s">0</span></p>
-    <p>High Score: <span id="hs">${localStorage.hs||0}</span></p>
-    <button onclick="startDodge()">Start</button>
-    `;
-    setTimeout(startDodge,100);
-  }
+  let c = document.getElementById("content");
 
-  // ⚔️ GAME 2
-  if(tab==="game2"){
-    document.getElementById("content").innerHTML = `
-    <h2>⚔️ AI Arena</h2>
-    <canvas id="a" width="300" height="300"></canvas>
-    <button onclick="startArena()">Start</button>
-    `;
-    setTimeout(startArena,100);
-  }
+  if(section === "game"){
+    c.innerHTML = `
+      <h2>🧠 Math Trainer</h2>
 
-  // 💻 CODING
-  if(tab==="coding"){
-    document.getElementById("content").innerHTML = `
-    <h2>💻 Learn JavaScript</h2>
+      <div class="grid">
+        <button onclick="setAge(10)">10</button>
+        <button onclick="setAge(11)">11</button>
+        <button onclick="setAge(12)">12</button>
+        <button onclick="setAge(13)">13</button>
+        <button onclick="setAge(14)">14</button>
+        <button onclick="setAge(15)">15</button>
+      </div>
 
-    <h3>Variables</h3>
-    <pre>let score = 0;</pre>
-
-    <h3>Functions</h3>
-    <pre>function add(){ score++; }</pre>
-
-    <h3>DOM</h3>
-    <pre>document.getElementById("id").innerText="Hi";</pre>
-
-    <button onclick="alert('You ran JS!')">Try</button>
+      <div id="mode"></div>
+      <div id="game"></div>
+      <div id="feedback"></div>
     `;
   }
 
-  // 🏀 NBA
-  if(tab==="nba"){
-    document.getElementById("content").innerHTML = `
-    <h2>🏀 NBA Tracker</h2>
+  if(section === "coding"){
+    c.innerHTML = `
+      <h2>💻 Coding Basics</h2>
 
-    <button onclick="add('l')">+ Lakers</button>
-    <button onclick="add('w')">+ Warriors</button>
-    <button onclick="foul('l')">Lakers Foul</button>
-    <button onclick="foul('w')">Warriors Foul</button>
-    <button onclick="reset()">Reset</button>
+      <p><b>JavaScript:</b></p>
+      <pre>
+let x = 5;
+let y = 10;
+console.log(x + y);
+      </pre>
 
-    <h3>Lakers: <span id="l">0</span></h3>
-    <h3>Warriors: <span id="w">0</span></h3>
-    <h3>Fouls L: <span id="fl">0</span> | F W: <span id="fw">0</span></h3>
-    `;
-    window.l=0;window.w=0;window.fl=0;window.fw=0;
-  }
+      <p><b>Python:</b></p>
+      <pre>
+x = 5
+y = 10
+print(x + y)
+      </pre>
 
-  // 💡 IDEAS
-  if(tab==="ideas"){
-    document.getElementById("content").innerHTML = `
-    <h2>💡 Idea Generator</h2>
-    <button onclick="idea()">Generate</button>
-    <h3 id="idea"></h3>
+      <p>👉 Try changing the numbers!</p>
     `;
   }
-}
 
-// ===== GAME 1 =====
-function startDodge(){
-  let c=document.getElementById("g");
-  let ctx=c.getContext("2d");
+  if(section === "creative"){
+    c.innerHTML = `
+      <h2>🎨 Creative Zone</h2>
 
-  let p={x:150,y:150};
-  let enemies=[];
-  let score=0;
+      <p>Draw something:</p>
+      <canvas id="draw" width="300" height="200" style="background:white;"></canvas>
+    `;
 
-  for(let i=0;i<8;i++){
-    enemies.push({x:Math.random()*300,y:Math.random()*-200});
-  }
+    let canvas = document.getElementById("draw");
+    let ctx = canvas.getContext("2d");
 
-  document.onkeydown=e=>{
-    if(e.key==="ArrowUp")p.y-=8;
-    if(e.key==="ArrowDown")p.y+=8;
-    if(e.key==="ArrowLeft")p.x-=8;
-    if(e.key==="ArrowRight")p.x+=8;
-  };
-
-  clearInterval(window.loop1);
-  window.loop1=setInterval(()=>{
-    ctx.clearRect(0,0,300,300);
-
-    ctx.fillStyle="yellow";
-    ctx.fillRect(p.x,p.y,10,10);
-
-    enemies.forEach(e=>{
-      e.y+=2;
-      ctx.fillStyle="red";
-      ctx.fillRect(e.x,e.y,10,10);
-
-      if(Math.abs(e.x-p.x)<8 && Math.abs(e.y-p.y)<8){
-        clearInterval(window.loop1);
-
-        if(score > (localStorage.hs||0)){
-          localStorage.hs=score;
-        }
+    canvas.onmousemove = function(e){
+      if(e.buttons){
+        ctx.fillRect(e.offsetX, e.offsetY, 3, 3);
       }
+    };
+  }
 
-      if(e.y>300){
-        e.y=0;
-        e.x=Math.random()*300;
-        score++;
-        document.getElementById("s").innerText=score;
-      }
-    });
+  if(section === "brain"){
+    let riddle = "What has keys but can't open locks?";
+    c.innerHTML = `
+      <h2>🧠 Brain Challenge</h2>
+      <p>${riddle}</p>
+      <button onclick="alert('Answer: Piano 🎹')">Show Answer</button>
+    `;
+  }
 
-  },25);
+  if(section === "daily"){
+    let num = Math.floor(Math.random()*50);
+    c.innerHTML = `
+      <h2>🎯 Daily Challenge</h2>
+      <p>What is ${num} × 3?</p>
+      <input id="dailyInput">
+      <button onclick="checkDaily(${num*3})">Submit</button>
+      <div id="dailyResult"></div>
+    `;
+  }
 }
 
-// ===== GAME 2 =====
-function startArena(){
-  let c=document.getElementById("a");
-  let ctx=c.getContext("2d");
+// 🎯 DAILY CHECK
+function checkDaily(ans){
+  let val = document.getElementById("dailyInput").value;
+  let res = document.getElementById("dailyResult");
 
-  let p={x:150,y:150};
-  let enemies=[{x:50,y:50},{x:250,y:50}];
-
-  document.onkeydown=e=>{
-    if(e.key==="ArrowUp")p.y-=10;
-    if(e.key==="ArrowDown")p.y+=10;
-    if(e.key==="ArrowLeft")p.x-=10;
-    if(e.key==="ArrowRight")p.x+=10;
-  };
-
-  clearInterval(window.loop2);
-  window.loop2=setInterval(()=>{
-    ctx.clearRect(0,0,300,300);
-
-    ctx.fillStyle="yellow";
-    ctx.fillRect(p.x,p.y,10,10);
-
-    enemies.forEach(e=>{
-      if(e.x<p.x)e.x+=1.5;
-      if(e.x>p.x)e.x-=1.5;
-      if(e.y<p.y)e.y+=1.5;
-      if(e.y>p.y)e.y-=1.5;
-
-      ctx.fillStyle="red";
-      ctx.fillRect(e.x,e.y,10,10);
-    });
-
-  },30);
-}
-
-// ===== NBA =====
-function add(t){
-  if(t==="l")l++; else w++;
-  document.getElementById("l").innerText=l;
-  document.getElementById("w").innerText=w;
-}
-
-function foul(t){
-  if(t==="l")fl++; else fw++;
-  document.getElementById("fl").innerText=fl;
-  document.getElementById("fw").innerText=fw;
-}
-
-function reset(){
-  l=w=fl=fw=0;
-  document.getElementById("l").innerText=0;
-  document.getElementById("w").innerText=0;
-  document.getElementById("fl").innerText=0;
-  document.getElementById("fw").innerText=0;
-}
-
-// ===== IDEAS =====
-function idea(){
-  let list=[
-    "AI Boss Fight Game",
-    "Laser Tag Arena",
-    "NBA Career Simulator",
-    "Clicker Empire Game",
-    "Survival Maze"
-  ];
-  document.getElementById("idea").innerText=
-    list[Math.floor(Math.random()*list.length)];
+  if(val == ans){
+    res.innerHTML = "✅ Correct!";
+  } else {
+    res.innerHTML = "❌ Try again!";
+  }
 }
 
 </script>
